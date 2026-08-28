@@ -1,0 +1,30 @@
+name: Temperatuur meten
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: temperatuurmeting
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Meet binnen- en buitentemperatuur
+        env:
+          SITES_BYPASS_TOKEN: ${{ secrets.SITES_BYPASS_TOKEN }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --retry 2 \
+            --retry-delay 10 \
+            -H "OAI-Sites-Authorization: Bearer ${SITES_BYPASS_TOKEN}" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://thuis-temperatuurmonitor.lucas1988.chatgpt.site/api/collect"
